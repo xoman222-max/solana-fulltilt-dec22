@@ -120,6 +120,9 @@ await runBars({
       const price = Number(BigInt(bar.c)) / 10 ** meta.price_scale;
       const series = closes.get(bar.symbol) ?? [];
       series.push(price);
+      // Only the last 49 closes are ever read (48-bar vol lookback); keep a
+      // small margin and drop the rest so memory stays bounded on long windows.
+      if (series.length > 96) series.splice(0, series.length - 96);
       closes.set(bar.symbol, series);
     }
     if (state.warmingUp) return [];
